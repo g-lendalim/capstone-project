@@ -31,10 +31,8 @@ export default function AuthPage() {
   const auth = getAuth();
   const { currentUser } = useContext(AuthContext);
 
-  const createUserInDatabase = async (token) => {
+  const createUserInDatabase = async () => {
     try {
-      localStorage.setItem('token', token);
-      console.log("🔥 Firebase ID Token:", token);
       await api.post("/api/users", {});
     } catch (error) {
       console.error("Error inserting user into DB:", error);
@@ -48,16 +46,13 @@ export default function AuthPage() {
   const handleAuth = async (e) => {
     e.preventDefault();
     try {
-      let userCredential;
       if (isLogin) {
-        userCredential = await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(auth, email, password);
       } else {
-        userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await createUserWithEmailAndPassword(auth, email, password);
       }
 
-      const user = userCredential.user;
-      const token = await user.getIdToken();
-      await createUserInDatabase(token);
+      await createUserInDatabase();
 
     } catch (error) {
       console.error(error.message);
@@ -68,9 +63,8 @@ export default function AuthPage() {
   const handleGoogleAuth = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      const result = await signInWithPopup(auth, provider);
-      const token = await result.user.getIdToken();
-      await createUserInDatabase(token);
+      await signInWithPopup(auth, provider);
+      await createUserInDatabase();
     } catch (error) {
       console.error(error.message);
       alert(`Google authentication error: ${error.message}`);

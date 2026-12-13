@@ -33,7 +33,6 @@ export default function LogPromptModal({ show, onHide, alarm, userId, dismissAla
     };
 
     try {
-      console.log("🚀 Sending payload to backend:", payload);
       await dispatch(saveLog({ userId, logData: payload })).unwrap();
       return true;
     } catch (err) {

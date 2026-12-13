@@ -66,9 +66,6 @@ export function AuthProvider({ children }) {
         const unsubscribe = auth.onAuthStateChanged(async (user) => {
             try {
                 if (user) {
-                    const token = await user.getIdToken(true);
-                    localStorage.setItem('token', token);
-                    api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
                     setCurrentUser(user);
                     await fetchUserProfile();
@@ -76,8 +73,6 @@ export function AuthProvider({ children }) {
                     setCurrentUser(null);
                     setUserProfile(null);
                     setProfileExists(false);
-                    localStorage.removeItem('token');
-                    delete api.defaults.headers.common['Authorization'];
                 }
             } catch (error) {
                 console.error("Error during authentication:", error);

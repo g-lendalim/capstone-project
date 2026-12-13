@@ -7,32 +7,14 @@ const api = axios.create({
   baseURL: API_BASE_URL,
 });
 
-async function getFreshToken() {
-  const auth = getAuth();
-  const user = auth.currentUser;
-  if (user) {
-    return await user.getIdToken(); // gets a fresh ID token
-  }
-  return null;
-}
-
-// Automatically attach token to requests if available
+// Attach the signed-in user's ID token to every request. Firebase caches the
+// token and refreshes it before it expires, so this is cheap and never stale.
 api.interceptors.request.use(
   async (config) => {
-    let token = localStorage.getItem('token'); // Try to get the token from localStorage
-
-    if (!token) {
-      // If there's no token in localStorage, try refreshing the token
-      token = await getFreshToken();
-      if (token) {
-        localStorage.setItem('token', token); // Optionally store it in localStorage again
-      }
+    const user = getAuth().currentUser;
+    if (user) {
+      config.headers.Authorization = `Bearer ${await user.getIdToken()}`;
     }
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`; // Attach token to request headers
-    }
-
     return config;
   },
   (error) => Promise.reject(error)

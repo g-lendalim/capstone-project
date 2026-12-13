@@ -54,7 +54,6 @@ export const saveLog = createAsyncThunk(
         psychotic_symptoms: logData.psychotic_symptoms || false,
       };
 
-      console.log("🚀 Sending flattenedLogData to backend:", flattenedLogData); 
 
       const res = await api.post("/logs", flattenedLogData);
       return res.data;
@@ -81,7 +80,6 @@ export const updateLog = createAsyncThunk(
           ...newLogContent,
           image_url: newImageUrl,
         };
-        console.log("📤 Sending to backend:", updatedFields);
         const res = await api.put(`/logs/${logId}`, updatedFields);
         return res.data;
       } catch (error) {
